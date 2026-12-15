@@ -1,7 +1,6 @@
 # Instructions for agents
 
-Reed Ledger keeps mooring bookings for a boat club. Read
-[the architecture notes](docs/architecture.md) before changing code.
+Reed Ledger keeps mooring bookings for a boat club. Read [the architecture notes](docs/architecture.md) before changing code.
 
 ## Environment
 

@@ -2,19 +2,14 @@
 
 Last updated: 2024-03-11
 
-Olive Grove is one process with four parts. A request passes through them
-in the order below.
+Olive Grove is one process with four parts. A request passes through them in the order below.
 
 ## Components
 
-- **Listener** (`src/server.js`): creates the HTTP server, reads the request
-  body and hands it to the router.
-- **Router** (`src/router.js`): maps a method and a path to a handler and
-  answers 404 for anything else.
-- **Batch handlers** (`src/batches/`): validate the input, apply the rules
-  of the cooperative and build the response.
-- **Store** (`src/store/`): appends batch records to a file of JSON lines
-  and keeps an index by batch id in memory.
+- **Listener** (`src/server.js`): creates the HTTP server, reads the request body and hands it to the router.
+- **Router** (`src/router.js`): maps a method and a path to a handler and answers 404 for anything else.
+- **Batch handlers** (`src/batches/`): validate the input, apply the rules of the cooperative and build the response.
+- **Store** (`src/store/`): appends batch records to a file of JSON lines and keeps an index by batch id in memory.
 
 ## Request flow
 
@@ -25,6 +20,4 @@ in the order below.
 
 ## Limits
 
-The index is rebuilt from the file at start-up, so start-up time grows with
-the number of batches. One season of the cooperative is about nine thousand
-batches, which loads in under a second.
+The index is rebuilt from the file at start-up, so start-up time grows with the number of batches. One season of the cooperative is about nine thousand batches, which loads in under a second.

@@ -1,8 +1,6 @@
 # Reed Ledger
 
-Reed Ledger is a small service that keeps the mooring bookings of a boat
-club. Members ask for a berth for a range of nights and the harbour
-warden confirms or declines.
+Reed Ledger is a small service that keeps the mooring bookings of a boat club. Members ask for a berth for a range of nights and the harbour warden confirms or declines.
 
 ## Setup
 

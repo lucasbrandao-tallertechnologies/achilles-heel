@@ -1,12 +1,8 @@
 # Olive Grove
 
-Olive Grove is a small web service that records harvest batches for a
-growers' cooperative. Each time a grower delivers olives to the mill, the
-weighbridge clerk registers a batch: who delivered it, from which plot, how
-much it weighed and when it arrived.
+Olive Grove is a small web service that records harvest batches for a growers' cooperative. Each time a grower delivers olives to the mill, the weighbridge clerk registers a batch: who delivered it, from which plot, how much it weighed and when it arrived.
 
-The service is built on Node's own HTTP module and has no runtime
-dependencies beyond the standard library.
+The service is built on Node's own HTTP module and has no runtime dependencies beyond the standard library.
 
 ## Setup
 

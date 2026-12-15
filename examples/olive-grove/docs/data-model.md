@@ -18,8 +18,7 @@ The service stores one kind of record: the harvest batch.
 - `growerId` and `plot` are required and are stored as given.
 - `weightKg` must be between 1 and 30000.
 - `receivedAt` is set by the service, never by the caller.
-- A batch that has been replaced is left out of listings but stays in the
-  file.
+- A batch that has been replaced is left out of listings but stays in the file.
 
 ## Example
 
