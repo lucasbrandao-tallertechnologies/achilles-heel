@@ -1,0 +1,8 @@
+{
+  "name": "achilles-heel",
+  "version": "0.1.0",
+  "description": "Checks a project's documents for what is missing, stale or contradictory.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" }
+}
