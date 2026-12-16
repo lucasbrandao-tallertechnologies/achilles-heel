@@ -1,0 +1,164 @@
+{
+  "weakSpots": {
+    "project": "olive-grove",
+    "summary": {
+      "documents": 7,
+      "missing": 3,
+      "stale": 2,
+      "contradictions": 2,
+      "verdict": "Fix 2 contradictions before planning."
+    },
+    "findings": [
+      {
+        "id": "contradiction.node-version",
+        "kind": "contradiction",
+        "severity": "high",
+        "title": "Two Node versions are documented",
+        "evidence": [
+          {
+            "path": "CONTRIBUTING.md",
+            "line": 7,
+            "quote": "Use Node 20 or newer"
+          },
+          {
+            "path": "README.md",
+            "line": 9,
+            "quote": "Requires Node 18"
+          }
+        ],
+        "fix": "Decide the Node version, state it once, and link to it from the other file.",
+        "who_can_fix": "person"
+      },
+      {
+        "id": "contradiction.package-manager",
+        "kind": "contradiction",
+        "severity": "high",
+        "title": "Two package managers are documented",
+        "evidence": [
+          {
+            "path": "CONTRIBUTING.md",
+            "line": 10,
+            "quote": "pnpm install"
+          },
+          {
+            "path": "README.md",
+            "line": 14,
+            "quote": "npm install"
+          }
+        ],
+        "fix": "Decide the package manager, state it once, and use it in every command.",
+        "who_can_fix": "person"
+      },
+      {
+        "id": "missing.agent-instructions",
+        "kind": "missing",
+        "severity": "medium",
+        "title": "Nothing covers agent instructions (looked for files named agents, claude, gemini, copilot-instructions; headings \"agent instructions\", \"instructions for agents\")",
+        "evidence": [],
+        "fix": "Add an AGENTS.md with the instructions coding agents must follow.",
+        "who_can_fix": "person"
+      },
+      {
+        "id": "missing.broken-link.readme-md",
+        "kind": "missing",
+        "severity": "medium",
+        "title": "README.md has 1 broken link",
+        "evidence": [
+          {
+            "path": "README.md",
+            "line": 33,
+            "quote": "- [Deploy guide](docs/deploy-guide.md): how a release reaches the mill office."
+          }
+        ],
+        "fix": "Point the link at an existing document or remove it.",
+        "who_can_fix": "agent"
+      },
+      {
+        "id": "missing.testing",
+        "kind": "missing",
+        "severity": "medium",
+        "title": "Nothing says how to test it (looked for files named testing, tests; headings \"test\", \"tests\", \"testing\")",
+        "evidence": [],
+        "fix": "Add a testing section with the command that runs the tests.",
+        "who_can_fix": "person"
+      },
+      {
+        "id": "stale.old-date.docs-architecture-md",
+        "kind": "stale",
+        "severity": "low",
+        "title": "docs/architecture.md was last updated on 2024-03-11, 812 days ago",
+        "evidence": [
+          {
+            "path": "docs/architecture.md",
+            "line": 3,
+            "quote": "Last updated: 2024-03-11"
+          }
+        ],
+        "fix": "Review the document and update its date, or remove what no longer holds.",
+        "who_can_fix": "person"
+      },
+      {
+        "id": "stale.placeholder.docs-operations-md",
+        "kind": "stale",
+        "severity": "low",
+        "title": "docs/operations.md has 1 placeholder",
+        "evidence": [
+          {
+            "path": "docs/operations.md",
+            "line": 27,
+            "quote": "TBD"
+          }
+        ],
+        "fix": "Fill in each placeholder or remove the section.",
+        "who_can_fix": "person"
+      }
+    ]
+  },
+  "agents": {
+    "project": "olive-grove",
+    "detected": {
+      "languages": [
+        "JavaScript"
+      ],
+      "frameworks": [],
+      "has_tests": false,
+      "has_frontend": false,
+      "docs_heavy": false
+    },
+    "agents": [
+      {
+        "name": "reviewer",
+        "role": "Checks each change against what the documents say.",
+        "instructions": "You review changes to olive-grove. Read the project's documents first, then the change. Say whether the change matches what the documents say, and name the document and line when it does not. Do not edit code or documents yourself.",
+        "model_tier": "large",
+        "tier_reason": "Review is judgment: it decides whether a change matches what the documents say.",
+        "wait_for": [
+          "contradiction.node-version",
+          "contradiction.package-manager"
+        ]
+      },
+      {
+        "name": "builder",
+        "role": "Writes the code for one work order at a time.",
+        "instructions": "You build olive-grove in JavaScript. Read the setup and run instructions and the work order before you write code. Build what the work order asks for and nothing else. Do not change the documents; when they disagree with the work order, stop and ask.",
+        "model_tier": "medium",
+        "tier_reason": "Building from a clear work order needs care more than judgment.",
+        "wait_for": [
+          "contradiction.node-version",
+          "contradiction.package-manager"
+        ]
+      },
+      {
+        "name": "docs-keeper",
+        "role": "Keeps the documents tidy.",
+        "instructions": "You keep the documents of olive-grove tidy. Read the weak spot report first. Fix broken links, update dates and remove placeholders. Do not decide between two documents that disagree; leave that to a person.",
+        "model_tier": "small",
+        "tier_reason": "The work is mechanical: fixing links, updating dates, removing placeholders.",
+        "wait_for": []
+      }
+    ],
+    "notes": [
+      "no test setup found, so no test builder suggested"
+    ]
+  }
+}

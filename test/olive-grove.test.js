@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-import { findWeakSpots } from '../src/core/index.js';
+import { findWeakSpots, suggestAgents } from '../src/core/index.js';
 import { loadDocuments } from '../src/load.js';
 
 const root = fileURLToPath(new URL('../examples/olive-grove', import.meta.url));
@@ -167,4 +168,11 @@ test('every finding has the contract shape and verbatim evidence', () => {
 
 test('two runs give the same report', () => {
   assert.deepEqual(findWeakSpots(documents, options), report);
+});
+
+// Work orders 2 and 3 copy this output into the README and the landing page.
+test('the whole olive-grove output is the one pinned before the precision pass', async () => {
+  const pinned = JSON.parse(await readFile(new URL('./fixtures/olive-grove-report.json', import.meta.url), 'utf8'));
+  assert.deepEqual(findWeakSpots(documents, options), pinned.weakSpots);
+  assert.deepEqual(suggestAgents(documents, options), pinned.agents);
 });

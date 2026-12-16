@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import { MANIFEST, parse, validateDocuments } from './text.js';
+import { MANIFEST, parse, uniqueSlugs, validateDocuments } from './text.js';
 import { sortFindings, verdict } from './report.js';
 import { brokenLinks, missingCategories } from './missing.js';
 import { manifestDisagreements, oldDates, placeholders } from './stale.js';
@@ -14,6 +14,8 @@ export function findWeakSpots(documents, options = {}) {
     .filter((doc) => posix.basename(doc.path) !== MANIFEST)
     .map(parse)
     .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  const slugs = uniqueSlugs(docs.map((doc) => doc.path));
+  for (const doc of docs) doc.slug = slugs.get(doc.path);
   const paths = new Set(documents.map((doc) => doc.path));
 
   const findings = sortFindings([

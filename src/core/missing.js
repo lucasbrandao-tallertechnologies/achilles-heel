@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import { quote, slug } from './text.js';
+import { blankInlineCode, quote } from './text.js';
 
 // `files` are stems matched at the start of a base name, `headings` are phrases
 // matched as whole words in a heading. Both are printed in the finding.
@@ -97,17 +97,26 @@ export function missingCategories(docs) {
 
 const LINK = /\[[^\]]*\]\(\s*([^)\s]+)[^)]*\)/g;
 
+// %20 and the like; a malformed escape is left as written.
+function decode(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
 export function brokenLinks(docs, paths) {
   const findings = [];
   for (const doc of docs) {
     const evidence = [];
     doc.lines.forEach((line, i) => {
       if (doc.inCode[i]) return;
-      for (const match of line.matchAll(LINK)) {
+      for (const match of blankInlineCode(line).matchAll(LINK)) {
         const target = match[1];
         // Schemes, anchors and absolute paths cannot be checked against the set.
         if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) continue;
-        const file = target.split(/[#?]/)[0];
+        const file = decode(target.split(/[#?]/)[0]);
         if (!/\.(?:md|mdx|txt)$/i.test(file)) continue;
         const resolved = posix.join(posix.dirname(doc.path), file);
         if (resolved.startsWith('../') || paths.has(resolved)) continue;
@@ -116,7 +125,7 @@ export function brokenLinks(docs, paths) {
     });
     if (evidence.length === 0) continue;
     findings.push({
-      id: `missing.broken-link.${slug(doc.path)}`,
+      id: `missing.broken-link.${doc.slug}`,
       kind: 'missing',
       severity: 'medium',
       title: `${doc.path} has ${evidence.length} broken link${evidence.length === 1 ? '' : 's'}`,

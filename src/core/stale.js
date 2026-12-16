@@ -1,4 +1,4 @@
-import { quote, slug } from './text.js';
+import { blankInlineCode, quote } from './text.js';
 import { extractFacts } from './facts.js';
 
 const DAY = 86400000;
@@ -38,7 +38,7 @@ export function oldDates(docs, now, staleAfterDays) {
     const days = (Date.parse(today) - Date.parse(found.date)) / DAY;
     if (!(days > staleAfterDays)) continue;
     findings.push({
-      id: `stale.old-date.${slug(doc.path)}`,
+      id: `stale.old-date.${doc.slug}`,
       kind: 'stale',
       severity: 'low',
       title: `${doc.path} was last updated on ${found.date}, ${days} day${days === 1 ? '' : 's'} ago`,
@@ -56,7 +56,8 @@ export function placeholders(docs) {
     const headingAt = new Map(doc.headings.map((heading) => [heading.line, heading]));
     const evidence = [];
     doc.lines.forEach((line, i) => {
-      const match = !doc.inCode[i] && (line.match(/\b(?:TODO|TBD|FIXME)\b/) ?? line.match(/\bcoming soon\b/i));
+      const bare = blankInlineCode(line);
+      const match = !doc.inCode[i] && (bare.match(/\b(?:TODO|TBD|FIXME)\b/) ?? bare.match(/\bcoming soon\b/i));
       let index = match ? match.index : -1;
       const heading = headingAt.get(i + 1);
       if (index < 0 && heading) {
@@ -69,7 +70,7 @@ export function placeholders(docs) {
     });
     if (evidence.length === 0) continue;
     findings.push({
-      id: `stale.placeholder.${slug(doc.path)}`,
+      id: `stale.placeholder.${doc.slug}`,
       kind: 'stale',
       severity: 'low',
       title: `${doc.path} has ${evidence.length} placeholder${evidence.length === 1 ? '' : 's'}`,
@@ -79,6 +80,36 @@ export function placeholders(docs) {
     });
   }
   return findings;
+}
+
+const RANGE_PART = /^(>=|<=|>|<|\^|~)?v?(\d+)((?:\.(?:\d+|x|\*))*)$/i;
+
+// The major numbers one comparator of an engines range allows, as [lowest, highest], or null if it is not a form we read.
+function majorSpan(part) {
+  const [, op, digits, rest] = RANGE_PART.exec(part) ?? [];
+  if (digits === undefined) return null;
+  const major = Number(digits);
+  if (op === '>=') return [major, Infinity];
+  // ">18" allows 19 and up, but ">18.2" still allows some 18. "<22" stops at 21, but "<22.1" still allows 22.
+  if (op === '>') return [rest === '' ? major + 1 : major, Infinity];
+  if (op === '<=') return [-Infinity, major];
+  if (op === '<') return [-Infinity, rest === '' ? major - 1 : major];
+  return [major, major];
+}
+
+// The major numbers an engines range allows, as [lowest, highest] pairs, or null if any part is not a form we read.
+// Forms: N, >=N, >N, <N, <=N, ^N, ~N, N.x, N - M, comparators joined by a space (all must hold),
+// a space after the operator, and alternatives joined with ||.
+function allowedMajors(range) {
+  const spans = [];
+  for (const alternative of range.split('||')) {
+    const hyphen = /^\s*v?(\d+)\S*\s+-\s+v?(\d+)\S*\s*$/.exec(alternative);
+    const parts = alternative.replace(/(>=|<=|>|<|\^|~)\s+/g, '$1').trim().split(/\s+/);
+    const found = hyphen ? [[Number(hyphen[1]), Number(hyphen[2])]] : parts.map(majorSpan);
+    if (found.includes(null)) return null;
+    spans.push([Math.max(...found.map(([lowest]) => lowest)), Math.min(...found.map(([, highest]) => highest))]);
+  }
+  return spans;
 }
 
 const VERSION_LINE = /^[\s>*_#-]*(?:current version|version)\b\D*?(\d+\.\d+\.\d+)/i;
@@ -107,10 +138,10 @@ export function manifestDisagreements(docs, manifest) {
     }];
   };
 
-  const major = String(data?.engines?.node ?? '').match(/\d+/)?.[0];
-  const nodeLines = major
+  const allowed = allowedMajors(String(data?.engines?.node ?? ''));
+  const nodeLines = allowed
     ? extractFacts(docs)['node-version']
-        .filter((fact) => fact.value !== major)
+        .filter((fact) => !allowed.some(([lowest, highest]) => fact.value >= lowest && fact.value <= highest))
         .map(({ path, line, quote }) => ({ path, line, quote }))
     : [];
 
