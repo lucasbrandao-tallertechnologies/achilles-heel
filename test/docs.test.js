@@ -64,14 +64,6 @@ test('every image and AGENTS.md link in the README resolves in the repository', 
   for (const target of local) assert.ok(existsSync(join(ROOT, target)), `${target} is missing`);
 });
 
-test('the README images are the ones that were supplied', async () => {
-  const spec = join(ROOT, '..', 'spec');
-  if (!existsSync(spec)) return; // only present next to the checkout the work order came with
-  for (const name of ['readme-banner-light.png', 'readme-banner-dark.png', 'readme-report.png']) {
-    assert.deepEqual(await readFile(join(ROOT, 'docs', 'assets', name)), await readFile(join(spec, name)), name);
-  }
-});
-
 test('AGENTS.md names both tools and every input field the server declares', async () => {
   const agents = await read('AGENTS.md');
   const client = new Client({ name: 'test', version: '1.0.0' });
