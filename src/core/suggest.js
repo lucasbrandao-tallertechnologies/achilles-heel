@@ -5,6 +5,9 @@ import { extractFacts } from './facts.js';
 import { MANIFEST, parse } from './text.js';
 import { AGENTS, DOCS_HEAVY_AT, FRAMEWORKS, FRONTEND_WORDS, LANGUAGES, NOTES } from './agent-rules.js';
 
+// The end of the text before a name: a negation word, then only spaces, punctuation or an article.
+const NEGATION = /\b(?:no|not|without|instead of)(?:[\s\p{P}]+|\b(?:a|an|the)\b)*$/iu;
+
 // The root package.json as an object, or null when it is absent or invalid.
 function readManifest(documents) {
   try {
@@ -22,12 +25,19 @@ export function suggestAgents(documents, options = {}) {
   const deps = { ...manifest?.dependencies, ...manifest?.devDependencies };
   const docs = documents.filter((doc) => posix.basename(doc.path) !== MANIFEST).map(parse);
   const inText = (pattern) => docs.some((doc) => pattern.test(doc.text));
+  // A name counts unless "no", "not", "without" or "instead of" comes right before it.
+  const named = (pattern) =>
+    docs.some((doc) =>
+      [...doc.text.matchAll(new RegExp(pattern.source, `${pattern.flags}g`))].some(
+        (match) => !NEGATION.test(doc.text.slice(0, match.index)),
+      ),
+    );
 
   const languages = LANGUAGES.filter(
     (language) =>
-      (manifest && language.name === 'JavaScript') || language.deps.some((dep) => dep in deps) || inText(language.text),
+      (manifest && language.name === 'JavaScript') || language.deps.some((dep) => dep in deps) || named(language.text),
   );
-  const frameworks = FRAMEWORKS.filter((framework) => (manifest ? framework.dep in deps : inText(framework.text)));
+  const frameworks = FRAMEWORKS.filter((framework) => (manifest ? framework.dep in deps : named(framework.text)));
 
   const detected = {
     languages: languages.map((language) => language.name),
