@@ -4,6 +4,22 @@
   "description": "Checks a project's documents for what is missing, stale or contradictory.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=18" },
-  "scripts": { "test": "node --test" }
+  "bin": {
+    "achilles-heel": "bin/achilles-heel.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples/olive-grove"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
 }
