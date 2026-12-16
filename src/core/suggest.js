@@ -6,7 +6,8 @@ import { MANIFEST, parse } from './text.js';
 import { AGENTS, DOCS_HEAVY_AT, FRAMEWORKS, FRONTEND_WORDS, LANGUAGES, NOTES } from './agent-rules.js';
 
 // The end of the text before a name: a negation word, then only spaces, punctuation or an article.
-const NEGATION = /\b(?:no|not|without|instead of)(?:[\s\p{P}]+|\b(?:a|an|the)\b)*$/iu;
+// One repetition of single-way alternatives (a character, or a whole word), so it cannot backtrack badly.
+const NEGATION = /\b(?:no|not|without|instead of)(?:[\s\p{P}]|\b(?:a|an|the)\b)*$/iu;
 
 // The root package.json as an object, or null when it is absent or invalid.
 function readManifest(documents) {

@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findWeakSpots, suggestAgents } from '../src/core/index.js';
 
 const ids = (report) => report.findings.map((f) => f.id);
@@ -252,4 +254,75 @@ test('case 5: a space after the operator is read like none', () => {
 test('case 5: a hyphen range and an unsupported part are still read as before', () => {
   assert.equal(manifestFindings('Requires Node 22.', '18 - 20').length, 1);
   assert.deepEqual(manifestFindings('Requires Node 18.', '>=18 lts/*'), []);
+});
+
+// Review fixes
+
+// A synchronous regex cannot be stopped by the test runner's own timeout, so a slow run is done in a child process.
+const SUGGEST = fileURLToPath(new URL('../src/core/index.js', import.meta.url));
+function detectedInChild(text) {
+  const code = `
+    import { suggestAgents } from ${JSON.stringify(pathToFileURL(SUGGEST).href)};
+    const start = performance.now();
+    const { detected } = suggestAgents([{ path: 'a.md', text: ${JSON.stringify(text)} }]);
+    console.log(JSON.stringify({ languages: detected.languages, ms: performance.now() - start }));
+  `;
+  const run = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(run.status, 0, `the check did not finish in time: ${run.error ?? run.stderr}`);
+  return JSON.parse(run.stdout);
+}
+
+test('negation: long runs of separators do not slow the check down', () => {
+  const runs = {
+    dashes: '-'.repeat(5000),
+    spaces: ' '.repeat(5000),
+    punctuation: '.,;:!?'.repeat(1000),
+    articles: 'the a an '.repeat(1000),
+    mixed: '- the .'.repeat(1000),
+  };
+  for (const [name, run] of Object.entries(runs)) {
+    const { languages, ms } = detectedInChild(`# A\n\nIs it slow? No.\n\n${run}\n\nWe use TypeScript.\n`);
+    assert.deepEqual(languages, ['TypeScript'], name);
+    assert.ok(ms < 2000, `${name}: took ${ms} ms`);
+  }
+});
+
+test('negation: a negation word followed by a long run of separators still negates', () => {
+  const { languages } = detectedInChild(`# A\n\nNo ${'- '.repeat(500)}TypeScript here.\n`);
+  assert.deepEqual(languages, []);
+});
+
+test('case 6: "runs on" needs the word port to be a port', () => {
+  const service = { path: 'README.md', text: '# S\n\nThe service listens on port 4100.\n' };
+  for (const sentence of ['The job runs on 16 nodes.', 'It runs on 64-bit machines.', 'It is running on 3 hosts.']) {
+    assert.deepEqual(contradictionIds([service, { path: 'docs/a.md', text: `# A\n\n${sentence}\n` }]), [], sentence);
+  }
+  const other = { path: 'docs/a.md', text: '# A\n\nThe service runs on port 8080.\n' };
+  assert.deepEqual(contradictionIds([service, other]), ['contradiction.default-port']);
+});
+
+test('case 6: a web server or proxy port is not the default port', () => {
+  const service = { path: 'README.md', text: '# S\n\nThe service listens on port 4100.\n' };
+  for (const sentence of [
+    'Nginx runs on port 8080.',
+    'Caddy listens on port 8081.',
+    'The Traefik proxy listens on port 8082.',
+    'HAProxy runs on port 8083.',
+    'The load balancer listens on port 8084.',
+    'Apache runs on port 8085.',
+  ]) {
+    assert.deepEqual(contradictionIds([service, { path: 'docs/a.md', text: `# A\n\n${sentence}\n` }]), [], sentence);
+  }
+});
+
+test('case 8: the Apache wording with a comma, in the forms it is usually written', () => {
+  for (const wording of [
+    'Licensed under the Apache License, Version 2.0',
+    'Licensed under the Apache License, Version 2.0.',
+    'Licensed under the Apache License, Version 2.0 (the "License");',
+    'Licensed under the Apache License, version 2.0 or later',
+  ]) {
+    assert.deepEqual(licences(wording, 'License: Apache-2.0'), [], wording);
+    assert.deepEqual(licences('License: Apache-2.0', wording), [], wording);
+  }
 });

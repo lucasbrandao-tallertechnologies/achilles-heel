@@ -10,7 +10,7 @@ const LICENCE_NAME =
   '(?:GNU\\s+)?(?:MIT|ISC|Apache|BSD|GPL|LGPL|AGPL|MPL|Unlicense))' +
   '(?:[-\\s]*(?:licen[cs]e)?,?[-\\s]*(?:v(?:ersion)?\\s*)?\\d[\\w.]*(?:-clause)?|\\b))';
 // Another service named before the port: that port is not the project's own.
-const OTHER_SERVICE = /\b(?:database|db|postgres(?:ql)?|mysql|mariadb|mongo(?:db)?|redis|memcached|cache|broker|rabbitmq|kafka|queue|elasticsearch)\b/i;
+const OTHER_SERVICE = /\b(?:database|db|postgres(?:ql)?|mysql|mariadb|mongo(?:db)?|redis|memcached|cache|broker|rabbitmq|kafka|queue|elasticsearch|nginx|apache|caddy|traefik|haproxy|proxy|load balancer)\b/i;
 
 // Licence families by how they are written; the first that matches wins ("LGPL" before "GPL").
 const FAMILIES = [
@@ -70,7 +70,7 @@ const FACTS = [
     plural: 'default ports',
     fix: 'Decide the default port, state it once, and link to it from the other file.',
     // Only a port tied to the service itself: "default port 4100", "listens on port 4100", PORT=4100, a localhost URL.
-    pattern: /\bdefault port\s*(?:is|:|=)?\s*`?(\d{2,5})\b|\b(?:listens?|listening|runs?|running)\s+on\s+(?:port\s+)?`?(\d{2,5})\b|\bPORT=(\d{2,5})\b|\bhttps?:\/\/(?:localhost|127\.0\.0\.1):(\d{2,5})\b/i,
+    pattern: /\bdefault port\s*(?:is|:|=)?\s*`?(\d{2,5})\b|\b(?:(?:listens?|listening)\s+on\s+(?:port\s+)?|(?:runs?|running)\s+on\s+port\s+)`?(\d{2,5})\b|\bPORT=(\d{2,5})\b|\bhttps?:\/\/(?:localhost|127\.0\.0\.1):(\d{2,5})\b/i,
     value: (m) => m[1] ?? m[2] ?? m[3] ?? m[4],
     skip: (line, m) => OTHER_SERVICE.test(line.slice(0, m.index)),
   },
