@@ -164,7 +164,7 @@ Schemas and when to call each one are in [AGENTS.md](AGENTS.md).
 
 ## Built with Chiron
 
-Made for the Chiron Challenge, December 2026. Work in progress.
+Made for the Chiron Challenge, December 2026.
 
 ## Licence
 
