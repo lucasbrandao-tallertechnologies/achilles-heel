@@ -38,7 +38,7 @@ test('the README has the required shape and nothing from the interim version', a
     'Licence',
   ]);
   assert.equal((readme.match(/If you are an agent/g) ?? []).length, 1);
-  assert.ok(readme.includes('`-y github:lucasbrandao-tallertechnologies/achilles-heel`'));
+  assert.ok(readme.includes('`-y achilles-heel`'));
   assert.doesNotMatch(readme, /·|\p{Extended_Pictographic}|align=|width=/u);
   assert.doesNotMatch(readme.replace(/!\[/g, '['), /!/);
   for (const id of [

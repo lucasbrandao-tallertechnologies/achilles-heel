@@ -11,7 +11,7 @@ In the project, open Knowledge, then Sources, then MCPs, then Add MCP, then Add 
 | Display name | `Achilles Heel` |
 | How to reach it | `Command` |
 | Command | `npx` (the default) |
-| Command arguments | `-y github:lucasbrandao-tallertechnologies/achilles-heel` |
+| Command arguments | `-y achilles-heel` |
 
 Started with no arguments, the program is the MCP server. Node 18 or newer is required.
 
@@ -109,8 +109,8 @@ Inside Chiron you may only have documents you read through Chiron. Pass each one
 ## Command line
 
 ```sh
-npx -y github:lucasbrandao-tallertechnologies/achilles-heel demo
-npx -y github:lucasbrandao-tallertechnologies/achilles-heel scan <folder>
+npx -y achilles-heel demo
+npx -y achilles-heel scan <folder>
 ```
 
 - `demo`: runs on the bundled sample project `olive-grove` and prints the report and the suggested agents as plain text.
