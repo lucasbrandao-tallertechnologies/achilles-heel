@@ -15,7 +15,7 @@ If you are an agent, read [AGENTS.md](AGENTS.md).
 ## Try it
 
 ```sh
-npx -y github:lucasbrandao-tallertechnologies/achilles-heel demo
+npx -y achilles-heel demo
 ```
 
 It runs on a small sample project that ships with the tool and prints its report as plain text. The picture below shows the same findings. You need Node 18 or newer. No LLM inside, no API key, no network calls.
@@ -131,7 +131,7 @@ In your project, open Knowledge, then Sources, then MCPs, then Add MCP, then Add
 | Display name | `Achilles Heel` |
 | How to reach it | `Command` |
 | Command | `npx` (the default) |
-| Command arguments | `-y github:lucasbrandao-tallertechnologies/achilles-heel` |
+| Command arguments | `-y achilles-heel` |
 
 Then tell the architect:
 
@@ -142,7 +142,7 @@ Run Achilles Heel on this project before we plan.
 ## Run it on your own folder
 
 ```sh
-npx -y github:lucasbrandao-tallertechnologies/achilles-heel scan <folder>
+npx -y achilles-heel scan <folder>
 ```
 
 It reads the documents in that folder and prints the same kind of report. It changes nothing.
